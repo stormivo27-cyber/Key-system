@@ -1,0 +1,110 @@
+-- [[ CONFIGURATION ]]
+local OwnerKey = "Cipher"
+local BoostInkLink = "PASTE_YOUR_BOOST_INK_LINK_HERE" -- Put your Boost.ink or Linkvertise link here
+local FileName = "CipherSession.json"
+local HttpService = game:GetService("HttpService")
+
+-- [[ KEY MATH ]]
+-- Changes the random number every 2 days (Current date: April 20, 2026)
+local startDate = 1713571200 
+local block = math.floor((os.time() - startDate) / 172800)
+math.randomseed(block + 12345)
+local UserKey = tostring(math.random(1, 2000))
+
+-- [[ EXPIRY CHECK ]]
+local function isAuthorized()
+    if not isfile(FileName) then return false end
+    local success, data = pcall(function()
+        return HttpService:JSONDecode(readfile(FileName))
+    end)
+    if not success then return false end
+    return (os.time() - data.Time) < 172800
+end
+
+-- [[ MAIN GUI LOADER ]]
+local function LoadMainScript()
+    -- This loads your fixed 60 Towers script
+    loadstring(game:HttpGet("https://pastebin.com/raw/TZR3mjEC"))()
+end
+
+-- Skip key if already authorized
+if isAuthorized() then
+    LoadMainScript()
+    return
+end
+
+-- [[ KEY GUI SETUP ]]
+local KeyGui = Instance.new("ScreenGui")
+KeyGui.Name = "CipherKeySystem"
+KeyGui.Parent = game:GetService("CoreGui")
+
+local Frame = Instance.new("Frame")
+Frame.Size = UDim2.new(0, 260, 0, 220)
+Frame.Position = UDim2.new(0.5, -130, 0.5, -110)
+Frame.BackgroundColor3 = Color3.fromRGB(20, 20, 20)
+Frame.Active = true
+Frame.Draggable = true
+Frame.Parent = KeyGui
+Instance.new("UICorner", Frame)
+
+local Title = Instance.new("TextLabel")
+Title.Size = UDim2.new(1, 0, 0, 45)
+Title.Text = "CIPHER KEY SYSTEM"
+Title.TextColor3 = Color3.fromRGB(200, 100, 255)
+Title.BackgroundTransparency = 1
+Title.Font = Enum.Font.SourceSansBold
+Title.TextSize = 18
+Title.Parent = Frame
+
+local Input = Instance.new("TextBox")
+Input.Size = UDim2.new(0.8, 0, 0, 35)
+Input.Position = UDim2.new(0.1, 0, 0.3, 0)
+Input.PlaceholderText = "Enter Key..."
+Input.BackgroundColor3 = Color3.fromRGB(35, 35, 35)
+Input.TextColor3 = Color3.fromRGB(255, 255, 255)
+Input.Parent = Frame
+Instance.new("UICorner", Input)
+
+local Submit = Instance.new("TextButton")
+Submit.Size = UDim2.new(0.8, 0, 0, 35)
+Submit.Position = UDim2.new(0.1, 0, 0.55, 0)
+Submit.Text = "SUBMIT"
+Submit.BackgroundColor3 = Color3.fromRGB(130, 40, 200)
+Submit.TextColor3 = Color3.fromRGB(255, 255, 255)
+Submit.Font = Enum.Font.SourceSansBold
+Submit.Parent = Frame
+Instance.new("UICorner", Submit)
+
+local GetKey = Instance.new("TextButton")
+GetKey.Size = UDim2.new(0.8, 0, 0, 35)
+GetKey.Position = UDim2.new(0.1, 0, 0.75, 0)
+GetKey.Text = "GET KEY"
+GetKey.BackgroundColor3 = Color3.fromRGB(50, 50, 50)
+GetKey.TextColor3 = Color3.fromRGB(200, 200, 200)
+GetKey.Parent = Frame
+Instance.new("UICorner", GetKey)
+
+-- [[ LOGIC ]]
+GetKey.MouseButton1Click:Connect(function()
+    setclipboard(BoostInkLink)
+    GetKey.Text = "COPIED TO CLIPBOARD"
+    task.wait(2)
+    GetKey.Text = "GET KEY"
+end)
+
+Submit.MouseButton1Click:Connect(function()
+    local val = Input.Text
+    if val == UserKey or val == OwnerKey then
+        if val ~= OwnerKey then
+            writefile(FileName, HttpService:JSONEncode({Time = os.time()}))
+        end
+        KeyGui:Destroy()
+        LoadMainScript()
+    else
+        Submit.Text = "WRONG KEY"
+        Submit.BackgroundColor3 = Color3.fromRGB(150, 0, 0)
+        task.wait(1)
+        Submit.Text = "SUBMIT"
+        Submit.BackgroundColor3 = Color3.fromRGB(130, 40, 200)
+    end
+end)
